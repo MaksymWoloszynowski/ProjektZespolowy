@@ -1,0 +1,18 @@
+.selectableGame {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+.selectableGame p {
+    margin: 10px;
+}
+
+.selectableGame:hover {
+    cursor: pointer;
+}
+
+#createGame {
+    display: flex;
+    flex-direction: row;
+    justify-self: center;
+}

@@ -17,8 +17,12 @@ header div {
     justify-content: space-evenly;
 }
 
-header div p {
+header div a {
     padding: 5px;
+}
+
+header div a:hover {
+    cursor: pointer;
 }
 
 
