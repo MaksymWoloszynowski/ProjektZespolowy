@@ -9,10 +9,14 @@ import LobbiesSite from "./lobbies/LobbiesSite.tsx"
 import { socket } from './socket.ts'
 
 
-const session = await authClient.getSession()
+const session = await authClient.getSession({
+  query: {}
+})
 
 if (!session.data) {
-  await authClient.signIn.anonymous()
+  await authClient.signIn.anonymous({
+    query: {}
+  })
 }
 
 socket.connect()
