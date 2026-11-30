@@ -1,7 +1,7 @@
 import Piece from "./Piece";
 import Tile from "./Tile";
 
-import type { Position, PlayerColor, CheckersView } from "./types"
+import type { Position, PlayerColor } from "./types"
 
 type BoardProps = {
     boardArray: ({player: PlayerColor, type: 'MAN' | 'KING'} | null)[][]

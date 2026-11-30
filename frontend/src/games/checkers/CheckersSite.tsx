@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import Board from "./Board";
 import './checkers.css'
 import type { CheckersView, Position, Clock, PlayerColor } from "./types"
@@ -27,29 +27,26 @@ export default function CheckersSite() {
 
     const [view, setView] = useState<CheckersView | null>(null)
     const [clock, setClock] = useState<Clock | null>(null)
-    const [now, setNow] = useState(Date.now())
+    const [now, setNow] = useState(() => Date.now())
     
     const [selected, setSelected] = useState<Position | null>(null);
 
     const [gameOver, setGameOver] = useState<boolean>(false);
     const [gameResult, setGameResult] = useState<GameResult | null>(null);
 
-    const color = view && session && Object.entries(view.players).find(([color, id]) => id === session?.user.id)?.[0] as PlayerColor;
+    const color = view && session && Object.entries(view.players).find(([, id]) => id === session?.user.id)?.[0] as PlayerColor;
     const enemyColor = color && color === "BLACK" ? "WHITE" : "BLACK"
 
 
     useEffect(() => {
+
         socket.on("table:state", (snap: TableSnapshot) => {
             setSnapshot(snap)
         })
 
         socket.on("game:state", (view) => {
-            if (gameOver) {
-                setGameOver(false)
-            }
-            if (gameResult) {
-                setGameResult(null)
-            }
+            setGameOver(false)
+            setGameResult(null)
             setSelected(null)
             setView(view.view)
         })
@@ -59,7 +56,6 @@ export default function CheckersSite() {
         });
 
         socket.on('game:over', ({result}) => {
-            console.log(result)
             setGameResult(result)
             setGameOver(true)
         })
@@ -99,7 +95,7 @@ export default function CheckersSite() {
             document.body.classList.remove('activeCheckers');
         }
 
-    }, [])
+    }, [tableId])
     
     function formatTime(ms: number): string {
         
@@ -109,7 +105,7 @@ export default function CheckersSite() {
         return `${minutes}:${String(seconds).padStart(2, '0')}`;
     }
 
-    const remainingMs = (clock: Clock, player: PlayerId, now = Date.now()) => Math.max(0, clock.clocks[player] - (clock.active.includes(player) ? now - clock.receivedAt : 0));
+    const remainingMs = (clock: Clock, player: PlayerId, now: number) => Math.max(0, clock.clocks[player] - (clock.active.includes(player) ? now - clock.receivedAt : 0));
 
     function handleLeave() {
         socket.timeout(5000).emitWithAck("table:leave")

@@ -40,8 +40,6 @@ export default function Chatbox() {
                 text
             });
 
-            console.log("Wynik wysyłania:", res);
-
             if (res.ok) {
                 setMessage("");
             }

@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react"
 import type { PlayerColor, Position } from "./types"
 
 type PieceProps = {
@@ -11,20 +10,13 @@ type PieceProps = {
 
 export default function Piece({position, piece, selected, setSelected, playerColor}: PieceProps) {
 
-    const [image, setImage] = useState<string>("/checkers/white_piece.png")
-
-    useEffect(() => {
-        if (piece.player === "WHITE" && piece.type === "MAN") {
-            setImage("/checkers/white_piece.png")
-        } else if (piece.player === "BLACK" && piece.type === "MAN") {
-            setImage("/checkers/black_piece.png")
-        } else if (piece.player === "WHITE" && piece.type === "KING") {
-            setImage("/checkers/white_king.png")
-        } else if (piece.player === "BLACK" && piece.type === "KING") {
-            setImage("/checkers/black_king.png")
-        }
-
-    }, [])
+    const image = piece.player === "WHITE"
+        ? piece.type === "MAN"
+            ? "/checkers/white_piece.png"
+            : "/checkers/white_king.png"
+        : piece.type === "MAN"
+            ? "/checkers/black_piece.png"
+            : "/checkers/black_king.png"
 
     function isSelected(r: number, c: number): boolean {
         return selected !== null && selected.row === r && selected.col === c;

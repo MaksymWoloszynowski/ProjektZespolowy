@@ -36,7 +36,7 @@ export default function LobbiesSite() {
         return () => {
             socket.off("table:state")
         }
-    }, [])
+    }, [gameId, nav])
 
     return (
         <>
@@ -58,8 +58,7 @@ export default function LobbiesSite() {
             
             {games !== null && games.map((g, id) => (
                 <div key={`${g.id}${id}`} className="selectableGame" style={{backgroundColor: id % 2 === 0 ? "rgb(255, 228, 196)" : "rgb(179, 161, 139)"}} onClick={async () => {
-                    const res = await socket.timeout(5000).emitWithAck("table:join", { tableId: g.id })
-                    console.log(res)
+                    await socket.timeout(5000).emitWithAck("table:join", { tableId: g.id })
                 }}>
                     <p><b>{g.hostId}</b>'s game</p>
                     <p>{g.players.length}/{g.settings.maxPlayers} players</p>
