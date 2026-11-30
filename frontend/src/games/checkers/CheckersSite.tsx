@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import Board from "./Board";
 import './checkers.css'
-import type { CheckersView, Position, Clock } from "./types"
+import type { CheckersView, Position, Clock, PlayerColor } from "./types"
 import { socket } from "../../socket";
 import { useLocation, useNavigate, useParams } from "react-router";
 import Chatbox from "../Chatbox";
@@ -34,109 +34,9 @@ export default function CheckersSite() {
     const [gameOver, setGameOver] = useState<boolean>(false);
     const [gameResult, setGameResult] = useState<GameResult | null>(null);
 
-    // const legalMoves = useMemo(() => selected === null ? [] : getLegalMoves(selected, boardData, false), [selected, boardData]);
+    const color = view && session && Object.entries(view.players).find(([color, id]) => id === session?.user.id)?.[0] as PlayerColor;
+    const enemyColor = color && color === "BLACK" ? "WHITE" : "BLACK"
 
-
-    // function isInBounds(row: number, col: number): boolean {
-    //     return row >= 0 && col >= 0 && row < 8 && col < 8
-    // }
-
-    // function getLegalMoves(p: PieceType, board: BoardType, captured: boolean): Position[] {
-    //     const moves: Position[] = []
-
-    //     const cur_row: number = p.position.row
-    //     const cur_col: number = p.position.column
-
-    //     const direction: number = p.color === "white" ? -1 : 1
-
-    //     const opponentColor: string = p.color === "white" ? "black" : "white"
-
-    //     if (!captured) {
-    //         if (isInBounds(cur_row + direction, cur_col - 1) && board[cur_row + direction][cur_col - 1] === null) {
-    //             moves.push({row: cur_row + direction, column: cur_col - 1})
-    //         }
-                            
-    //         if (isInBounds(cur_row + direction, cur_col + 1) && board[cur_row + direction][cur_col + 1] === null) {
-    //             moves.push({row: cur_row + direction, column: cur_col + 1})
-    //         }
-    //     }
-
-    //     if (isInBounds(cur_row + 2 * direction, cur_col - 2) && 
-    //         board[cur_row + direction][cur_col - 1] !== null && 
-    //         board[cur_row + direction][cur_col - 1]?.color !== opponentColor &&
-    //         board[cur_row + 2 * direction][cur_col - 2] === null) {
-
-    //         const newBoard: BoardType = board.map(row => [...row])
-    //         const newPos: Position = {row: cur_row + 2 * direction, column: cur_col - 2}
-    //         const newPiece: PieceType = {...p, position: newPos}
-    //         newBoard[cur_row][cur_col] = null
-    //         newBoard[cur_row + direction][cur_col - 1] = null
-    //         newBoard[newPos.row][newPos.column] = newPiece
-
-    //         moves.push(newPos)
-
-    //         const positions: Position[] = getLegalMoves(newPiece, newBoard, true)
-    //         positions.forEach(n => moves.push(n))
-    //     }
-                        
-    //     if (isInBounds(cur_row + 2 * direction, cur_col + 2) && 
-    //         board[cur_row + direction][cur_col + 1] !== null && 
-    //         board[cur_row + direction][cur_col + 1]?.color !== opponentColor &&
-    //         board[cur_row + 2 * direction][cur_col + 2] === null) {
-
-    //         const newBoard: BoardType = board.map(row => [...row])
-    //         const newPos: Position = {row: cur_row + 2 * direction, column: cur_col + 2}
-    //         const newPiece: PieceType = {...p, position: newPos}
-    //         newBoard[cur_row][cur_col] = null
-    //         newBoard[cur_row + direction][cur_col + 1] = null
-    //         newBoard[newPos.row][newPos.column] = newPiece
-
-    //         moves.push(newPos)
-
-    //         const positions: Position[] = getLegalMoves(newPiece, newBoard, true)
-    //         positions.forEach(n => moves.push(n))
-    //     }
-
-
-    //     return moves
-
-    // }
-
-
-
-    // function handleMove(toPosition: Position): void {
-        
-    //     if (selected === null) {
-    //         return
-    //     }
-
-    //     if ((toPosition.column + toPosition.row) % 2 === 0) {
-    //         return
-    //     }
-
-    //     if (boardData[toPosition.row][toPosition.column] !== null) {
-    //         return
-    //     }
-
-    //     if (!legalMoves.some(n => n.row === toPosition.row && n.column === toPosition.column)) {
-    //         return
-    //     } 
-        
-
-    //     const newBoardData: BoardType = boardData.map(row => [...row])
-    //     const movedPiece: PieceType | null = {...selected, position: toPosition}
-
-    //     newBoardData[selected.position.row][selected.position.column] = null
-    //     newBoardData[toPosition.row][toPosition.column] = movedPiece
-
-    //     setBoardData(newBoardData)
-    //     setSelected(null)
-
-
-
-    // }
-    
-    // useEffect, fetchuje informacje o planszy
 
     useEffect(() => {
         socket.on("table:state", (snap: TableSnapshot) => {
@@ -227,16 +127,16 @@ export default function CheckersSite() {
                     snapshot?.status === 'lobby' && <WaitingScreen snapshot={snapshot} gameInfo={gameInfo} />
                 }
                 {
-                    snapshot?.status === 'playing' && view && (
+                    snapshot?.status === 'playing' && view && session && (
                         <>
                             <div id="infoBar">
                                 <h1>{view.turn} turn</h1>
-                                <p>You are {Object.entries(view.players).find(([color, id]) => id === session?.user.id)?.[0]}</p>
+                                <p>You are {color}</p>
                             </div>
                             <div id="boardView">
-                                {clock != null && session && <p className={clock?.active[0] === view.players.BLACK ? "activeClock" : "clock"}>{formatTime(remainingMs(clock, view.players.BLACK, now))}</p>}
-                                <Board boardArray={view.board} selected={selected} setSelected={setSelected} multiJumpPiece={view.multiJumpPiece} />
-                                {clock != null && session && <p className={clock?.active[0] === view.players.WHITE ? "activeClock" : "clock"}>{formatTime(remainingMs(clock, view.players.WHITE, now))}</p>}
+                                {clock != null && session && enemyColor && <p className={clock?.active[0] === view.players[enemyColor] ? "activeClock" : "clock"}>{formatTime(remainingMs(clock, view.players[enemyColor], now))}</p>}
+                                <Board boardArray={view.board} selected={selected} setSelected={setSelected} multiJumpPiece={view.multiJumpPiece} playerColor={color} />
+                                {clock != null && session && color && <p className={clock?.active[0] === view.players[color] ? "activeClock" : "clock"}>{formatTime(remainingMs(clock, view.players[color], now))}</p>}
                             </div>
                         </>
                     )

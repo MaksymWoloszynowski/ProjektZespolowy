@@ -51,7 +51,7 @@ export default function LobbiesSite() {
                             timeSeconds: timeSeconds
                         }
                     })
-                    }}>Stwórz grę</button>
+                    }}>Create game</button>
                 <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)}></input>Private
                 <input type="range" min={60} max={3600} step={10} value={timeSeconds} onChange={(e) => setTimeSeconds(Number(e.target.value))}></input>{String(Math.floor(timeSeconds / 60)).padStart(2, "0")}:{String(timeSeconds % 60).padStart(2, "0")}
             </div>

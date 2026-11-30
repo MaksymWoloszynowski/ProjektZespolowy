@@ -6,9 +6,10 @@ type PieceProps = {
     piece: {player: PlayerColor, type: 'MAN' | 'KING'}
     selected: Position | null
     setSelected: React.Dispatch<React.SetStateAction<Position | null>>
+    playerColor: PlayerColor | undefined
 }
 
-export default function Piece({position, piece, selected, setSelected}: PieceProps) {
+export default function Piece({position, piece, selected, setSelected, playerColor}: PieceProps) {
 
     const [image, setImage] = useState<string>("/checkers/white_piece.png")
 
@@ -30,7 +31,7 @@ export default function Piece({position, piece, selected, setSelected}: PiecePro
     }
 
     function selectPiece(): void {
-        if (isSelected(position.row, position.col)) {
+        if (isSelected(position.row, position.col) && playerColor === piece.player) {
             setSelected(null)
             return
         }
@@ -39,6 +40,6 @@ export default function Piece({position, piece, selected, setSelected}: PiecePro
 
 
     return (
-        <img onClick={selectPiece} className={["piece", isSelected(position.row, position.col) && "selectedPiece" ].join(" ")} src={image} alt="Piece"></img>
+        <img onClick={selectPiece} className={["piece", isSelected(position.row, position.col) && playerColor === piece.player && "selectedPiece" ].join(" ")} src={image} alt="Piece"></img>
     )
 }

@@ -10,9 +10,9 @@ export default function MainHeader() {
             <h1>Gierowo (name pending)</h1>
 
             <div>
-                <a onClick={() => nav("/")}>Gry</a>
+                <a onClick={() => nav("/")}>Games</a>
                 <a>Ranking</a>
-                <a>Profil</a>
+                <a>Profile</a>
 
             </div>
         </header>

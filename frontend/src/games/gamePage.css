@@ -1,3 +1,7 @@
+button {
+  cursor: pointer;
+}
+
 #gamePage {
     display: flex;
     flex-direction: row;
@@ -11,18 +15,23 @@
     border: 2px solid grey;
     width: 30vw;
     background-color: white;
+    border: 0px;
+    border-radius: 10px;
+    padding: 5px;
 }
 
 #chatbox input {
     margin: 0;
     width: 75%;
-    height: 30px
+    height: 30px;
+    border-radius: 10px;
 }
 
 #chatbox button {
     margin: 0;
     width: 19%;
-    height: 30px
+    height: 30px;
+    border-radius: 10px;
 }
 
 #messages {

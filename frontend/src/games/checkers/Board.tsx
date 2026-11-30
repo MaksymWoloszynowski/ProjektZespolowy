@@ -8,18 +8,20 @@ type BoardProps = {
     selected: Position | null
     setSelected: React.Dispatch<React.SetStateAction<Position | null>>
     multiJumpPiece: {row: number, col: number} | null
-    // legalMoves: Position[]
+    playerColor: PlayerColor | null
 }
 
-export default function Board({boardArray, selected, setSelected, multiJumpPiece}: BoardProps) {
+export default function Board({boardArray, selected, setSelected, multiJumpPiece, playerColor}: BoardProps) {
 
     return (
         <div id="board">
-            {boardArray.map((row, rowIndex) => row.map((tile, colIndex) => (
-                <Tile key={`${rowIndex}x${colIndex}`} position={{row: rowIndex, col: colIndex}} selected={selected} multiJump={multiJumpPiece !== null && multiJumpPiece.row === rowIndex && multiJumpPiece?.col === colIndex} >
-                    {tile !== null && <Piece position={{row: rowIndex, col: colIndex}} piece={tile} selected={selected} setSelected={setSelected} />}
-                    {/* {tile == null && legalMoves.some(n => n.row === rowIndex && n.column === colIndex)  */}
-                    {/* && <p>o</p>} */}
+            {playerColor === "WHITE" && boardArray.map((row, rowIndex) => row.map((tile, colIndex) => (
+                <Tile key={`${rowIndex}x${colIndex}`} position={{row: rowIndex, col: colIndex}} selected={selected} multiJump={multiJumpPiece !== null && multiJumpPiece.row === rowIndex && multiJumpPiece?.col === colIndex} canSelect={tile?.player === playerColor} >
+                    {tile !== null && <Piece position={{row: rowIndex, col: colIndex}} piece={tile} selected={selected} setSelected={setSelected} playerColor={playerColor} />}
+                </Tile>) ))}
+            {playerColor === "BLACK" && [...boardArray].reverse().map((row, rowIndex) => [...row].reverse().map((tile, colIndex) => (
+                <Tile key={`${7-rowIndex}x${7-colIndex}`} position={{row: 7-rowIndex, col: 7-colIndex}} selected={selected} multiJump={multiJumpPiece !== null && multiJumpPiece.row === 7-rowIndex && multiJumpPiece?.col === 7-colIndex} canSelect={tile?.player === playerColor} >
+                    {tile !== null && <Piece position={{row: 7-rowIndex, col: 7-colIndex}} piece={tile} selected={selected} setSelected={setSelected} playerColor={playerColor} />}
                 </Tile>) ))}
         </div>
     )

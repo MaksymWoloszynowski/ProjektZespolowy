@@ -6,10 +6,11 @@ type TileProps = {
     position: Position
     selected: Position | null
     multiJump: boolean
+    canSelect: boolean
     children: React.ReactNode;
 }
 
-export default function Tile({position, selected, children, multiJump}: TileProps) {
+export default function Tile({position, selected, multiJump, canSelect, children}: TileProps) {
 
     const [hovered, setHovered] = useState<boolean>(false)
 
@@ -33,7 +34,7 @@ export default function Tile({position, selected, children, multiJump}: TileProp
                 setHovered(true)
             }} 
             onMouseLeave={() => setHovered(false)} 
-            className={["tile", multiJump && "multiJumpPiece", isSelected(position.row, position.col) && "selectedTile", isValidMovePosition() && hovered && "highlightedTile" ].join(" ")} 
+            className={["tile", multiJump && "multiJumpPiece", isSelected(position.row, position.col) && canSelect && "selectedTile", isValidMovePosition() && hovered && "highlightedTile" ].join(" ")} 
             style={{backgroundColor: (position.row + position.col) % 2 === 0 ? 'Beige' : 'SaddleBrown'}}>
             {children}
         </div>
