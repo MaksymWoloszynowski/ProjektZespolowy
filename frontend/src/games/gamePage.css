@@ -1,0 +1,99 @@
+button {
+  cursor: pointer;
+}
+
+#gamePage {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: center;
+}
+
+#chatbox {
+    display: flex;
+    flex-direction: column;
+    border: 2px solid grey;
+    width: 30vw;
+    background-color: white;
+    border: 0px;
+    border-radius: 10px;
+    padding: 5px;
+}
+
+#chatbox input {
+    margin: 0;
+    width: 75%;
+    height: 30px;
+    border-radius: 10px;
+}
+
+#chatbox button {
+    margin: 0;
+    width: 19%;
+    height: 30px;
+    border-radius: 10px;
+}
+
+#messages {
+    height: 50vh;
+    overflow-y: scroll;
+    overflow-X: hidden;
+}
+
+#waitingScreen {
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 50px;
+    border-radius: 10px;
+    color: white;
+    height: 50vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+#infoBar {
+  background-color: white;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+
+.resultModal {
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 9999;
+  color: black;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 50px;
+  background-color: lightgreen;
+  text-align: center;
+
+  border-radius: 20px;
+}
+
+
+body.activeCheckers {
+  background-image: url('/public/checkers/checkers_bg.png');
+  background-repeat: repeat-x repeat-y;
+  animation: scroll 5s linear infinite;
+}
+
+
+@keyframes scroll {
+  from {
+    background-position: 0 0;
+  } to {
+    background-position: -100px -100px;
+  }
+}
