@@ -2,7 +2,10 @@ import type { PlayerId } from '../engines/engine.js';
 import type { Ack, ServerToClient, TableSnapshot } from '../ws/protocol.js';
 import type { GameSession } from './game-session.js';
 
-export type Table = TableSnapshot & { session?: GameSession };
+export type Table = TableSnapshot & {
+  session?: GameSession;
+  startedAt?: Date;
+};
 
 export interface Hub {
   join(userId: PlayerId, room: string): void;
@@ -25,6 +28,7 @@ export const toSnapshot = (table: Table): TableSnapshot => ({
   gameId: table.gameId,
   hostId: table.hostId,
   players: [...table.players],
+  names: { ...table.names },
   status: table.status,
   settings: table.settings,
 });

@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { GameResult, PlayerId } from '../engines/engine.js';
 import { getEngine, type AnyEngine } from '../engines/registry.js';
+import { MatchesService } from '../matches/matches.service.js';
 import type { Ack, TableSettings, TableSnapshot } from '../ws/protocol.js';
 import { GracePeriods } from './grace-periods.js';
 import { GameSession } from './game-session.js';
@@ -32,6 +33,9 @@ export class TablesService {
   private seats = new Map<PlayerId, Table>();
   private grace = new GracePeriods();
   private recent = new Map<PlayerId, number[]>();
+  private readonly logger = new Logger(TablesService.name);
+
+  constructor(private readonly matches: MatchesService) {}
 
   getTables(gameId: string): TableSnapshot[] {
     return [...this.tables.values()]
@@ -42,7 +46,12 @@ export class TablesService {
       .map(toSnapshot);
   }
 
-  create(userId: PlayerId, gameId: string, settings: TableSettings): Ack {
+  create(
+    userId: PlayerId,
+    gameId: string,
+    settings: TableSettings,
+    name = userId,
+  ): Ack {
     if (this.seatOf(userId)) {
       return fail('already at a table');
     }
@@ -78,6 +87,7 @@ export class TablesService {
       gameId,
       hostId: userId,
       players: [],
+      names: {},
       status: 'lobby',
       settings: {
         maxPlayers: max,
@@ -87,12 +97,12 @@ export class TablesService {
     };
 
     this.tables.set(table.id, table);
-    this.addPlayerToTable(table, userId);
+    this.addPlayerToTable(table, userId, name);
 
     return OK;
   }
 
-  join(userId: PlayerId, tableId: string): Ack {
+  join(userId: PlayerId, tableId: string, name = userId): Ack {
     if (this.seatOf(userId)) {
       return fail('already at a table');
     }
@@ -111,7 +121,7 @@ export class TablesService {
       return fail('table is full');
     }
 
-    this.addPlayerToTable(table, userId);
+    this.addPlayerToTable(table, userId, name);
     this.hub.emit(tableRoom(table.id), 'chat:message', {
       from: userId,
       event: 'joined',
@@ -184,6 +194,7 @@ export class TablesService {
       () => this.abortGame(table),
     );
     table.status = 'playing';
+    table.startedAt = new Date();
 
     this.broadcastTable(table);
     table.session.start();
@@ -256,8 +267,9 @@ export class TablesService {
     return recent.length > MAX_EVENTS_PER_SECOND;
   }
 
-  private addPlayerToTable(table: Table, userId: PlayerId): void {
+  private addPlayerToTable(table: Table, userId: PlayerId, name: string): void {
     table.players.push(userId);
+    table.names[userId] = name;
     this.seats.set(userId, table);
     this.hub.join(userId, tableRoom(table.id));
     this.broadcastTable(table);
@@ -265,6 +277,7 @@ export class TablesService {
 
   private deletePlayerFromTable(table: Table, userId: PlayerId): void {
     table.players = table.players.filter((p) => p !== userId);
+    delete table.names[userId];
     this.seats.delete(userId);
     this.hub.leave(userId, tableRoom(table.id));
   }
@@ -274,14 +287,25 @@ export class TablesService {
   }
 
   private endGame(table: Table, result: GameResult): void {
+    this.save(table, result);
     this.hub.emit(tableRoom(table.id), 'game:over', { result });
     this.backToLobby(table);
   }
 
-  // no leaver: the game was stopped by a server error
   private abortGame(table: Table, leaver?: PlayerId): void {
+    if (leaver) this.save(table, { [leaver]: 'loss' });
     this.hub.emit(tableRoom(table.id), 'game:aborted', { leaver });
     this.backToLobby(table);
+  }
+
+  private save(table: Table, result: GameResult): void {
+    if (!table.startedAt) return;
+
+    this.matches
+      .record(table.gameId, table.startedAt, result)
+      .catch((err) =>
+        this.logger.error(`could not save match at table ${table.id}`, err),
+      );
   }
 
   private backToLobby(table: Table): void {
