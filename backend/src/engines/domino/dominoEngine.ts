@@ -67,7 +67,9 @@ export interface DominoView {
 }
 
 function pipsEqual(p1: DominoPips, p2: DominoPips): boolean {
-  return (p1[0] === p2[0] && p1[1] === p2[1]) || (p1[0] === p2[1] && p1[1] === p2[0]);
+  return (
+    (p1[0] === p2[0] && p1[1] === p2[1]) || (p1[0] === p2[1] && p1[1] === p2[0])
+  );
 }
 
 function generateBoneyard(): DominoPips[] {
@@ -94,7 +96,9 @@ function shufflePieces(pieces: DominoPips[]): DominoPips[] {
 function cloneState(state: DominoState): DominoState {
   const hands: Record<PlayerId, DominoPips[]> = {};
   for (const p of state.players) {
-    hands[p] = state.hands[p] ? state.hands[p]!.map(piece => [piece[0], piece[1]] as DominoPips) : [];
+    hands[p] = state.hands[p]
+      ? state.hands[p]!.map((piece) => [piece[0], piece[1]] as DominoPips)
+      : [];
   }
 
   return {
@@ -102,10 +106,10 @@ function cloneState(state: DominoState): DominoState {
     players: [...state.players],
     hands,
     scores: { ...state.scores },
-    boneyard: state.boneyard.map(p => [p[0], p[1]] as DominoPips),
+    boneyard: state.boneyard.map((p) => [p[0], p[1]] as DominoPips),
     board: {
       ...state.board,
-      pieces: state.board.pieces.map(bp => ({
+      pieces: state.board.pieces.map((bp) => ({
         pips: [bp.pips[0], bp.pips[1]] as DominoPips,
         x: bp.x,
         y: bp.y,
@@ -113,7 +117,9 @@ function cloneState(state: DominoState): DominoState {
       leftCoord: state.board.leftCoord ? { ...state.board.leftCoord } : null,
       rightCoord: state.board.rightCoord ? { ...state.board.rightCoord } : null,
       topCoord: state.board.topCoord ? { ...state.board.topCoord } : null,
-      bottomCoord: state.board.bottomCoord ? { ...state.board.bottomCoord } : null,
+      bottomCoord: state.board.bottomCoord
+        ? { ...state.board.bottomCoord }
+        : null,
     },
   };
 }
@@ -130,18 +136,24 @@ function playerCanMove(state: DominoState, playerId: PlayerId): boolean {
   const { leftValue, rightValue, topValue, bottomValue } = state.board;
 
   // Pusta plansza
-  if (leftValue === null && rightValue === null && topValue === null && bottomValue === null) {
+  if (
+    leftValue === null &&
+    rightValue === null &&
+    topValue === null &&
+    bottomValue === null
+  ) {
     if (state.roundMustStartWithDouble) {
-      return hand.some(p => p[0] === p[1]);
+      return hand.some((p) => p[0] === p[1]);
     }
     return hand.length > 0;
   }
 
-  return hand.some(piece =>
-    canPieceMatch(piece, leftValue) ||
-    canPieceMatch(piece, rightValue) ||
-    canPieceMatch(piece, topValue) ||
-    canPieceMatch(piece, bottomValue)
+  return hand.some(
+    (piece) =>
+      canPieceMatch(piece, leftValue) ||
+      canPieceMatch(piece, rightValue) ||
+      canPieceMatch(piece, topValue) ||
+      canPieceMatch(piece, bottomValue),
   );
 }
 
@@ -158,7 +170,9 @@ export class DominoEngine implements GameEngine<
 
   public createInitialState(players: PlayerId[]): DominoState {
     if (players.length < this.minPlayers || players.length > this.maxPlayers) {
-      throw new Error(`Domino requires between ${this.minPlayers} and ${this.maxPlayers} players`);
+      throw new Error(
+        `Domino requires between ${this.minPlayers} and ${this.maxPlayers} players`,
+      );
     }
 
     const scores: Record<PlayerId, number> = {};
@@ -285,7 +299,12 @@ export class DominoEngine implements GameEngine<
     const nextState = cloneState(state);
 
     if (action.type === 'PLAY') {
-      return this.handlePlayAction(nextState, playerId, action.piece, action.side);
+      return this.handlePlayAction(
+        nextState,
+        playerId,
+        action.piece,
+        action.side,
+      );
     }
 
     if (action.type === 'DRAW') {
@@ -303,14 +322,14 @@ export class DominoEngine implements GameEngine<
     state: DominoState,
     playerId: PlayerId,
     piece: DominoPips,
-    side: PlacementSide
+    side: PlacementSide,
   ): ActionResult<DominoState> {
     const playerHand = state.hands[playerId];
     if (!playerHand) {
       return { ok: false, reason: 'Player hand not found' };
     }
 
-    const pieceIndex = playerHand.findIndex(p => pipsEqual(p, piece));
+    const pieceIndex = playerHand.findIndex((p) => pipsEqual(p, piece));
     if (pieceIndex === -1) {
       return { ok: false, reason: 'Player does not possess this piece' };
     }
@@ -321,7 +340,10 @@ export class DominoEngine implements GameEngine<
     // Pierwszy ruch na pustej planszy
     if (state.board.pieces.length === 0) {
       if (state.roundMustStartWithDouble && !isDouble) {
-        return { ok: false, reason: 'First move in this round must be a double' };
+        return {
+          ok: false,
+          reason: 'First move in this round must be a double',
+        };
       }
 
       playerHand.splice(pieceIndex, 1);
@@ -373,7 +395,10 @@ export class DominoEngine implements GameEngine<
     }
 
     if (!canPieceMatch(actualPiece, targetValue)) {
-      return { ok: false, reason: `Piece [${actualPiece}] does not match target value ${targetValue}` };
+      return {
+        ok: false,
+        reason: `Piece [${actualPiece}] does not match target value ${targetValue}`,
+      };
     }
 
     playerHand.splice(pieceIndex, 1);
@@ -385,28 +410,44 @@ export class DominoEngine implements GameEngine<
         orientedPiece = [orientedPiece[1], orientedPiece[0]];
       }
       state.board.leftValue = orientedPiece[0];
-      state.board.pieces.push({ pips: orientedPiece, x: targetCoord.x, y: targetCoord.y });
+      state.board.pieces.push({
+        pips: orientedPiece,
+        x: targetCoord.x,
+        y: targetCoord.y,
+      });
       state.board.leftCoord = { x: targetCoord.x - 1, y: targetCoord.y };
     } else if (side === 'right') {
       if (orientedPiece[1] === targetValue) {
         orientedPiece = [orientedPiece[1], orientedPiece[0]];
       }
       state.board.rightValue = orientedPiece[1];
-      state.board.pieces.push({ pips: orientedPiece, x: targetCoord.x, y: targetCoord.y });
+      state.board.pieces.push({
+        pips: orientedPiece,
+        x: targetCoord.x,
+        y: targetCoord.y,
+      });
       state.board.rightCoord = { x: targetCoord.x + 1, y: targetCoord.y };
     } else if (side === 'top') {
       if (orientedPiece[0] === targetValue) {
         orientedPiece = [orientedPiece[1], orientedPiece[0]];
       }
       state.board.topValue = orientedPiece[0];
-      state.board.pieces.push({ pips: orientedPiece, x: targetCoord.x, y: targetCoord.y });
+      state.board.pieces.push({
+        pips: orientedPiece,
+        x: targetCoord.x,
+        y: targetCoord.y,
+      });
       state.board.topCoord = { x: targetCoord.x, y: targetCoord.y - 1 };
     } else if (side === 'bottom') {
       if (orientedPiece[1] === targetValue) {
         orientedPiece = [orientedPiece[1], orientedPiece[0]];
       }
       state.board.bottomValue = orientedPiece[1];
-      state.board.pieces.push({ pips: orientedPiece, x: targetCoord.x, y: targetCoord.y });
+      state.board.pieces.push({
+        pips: orientedPiece,
+        x: targetCoord.x,
+        y: targetCoord.y,
+      });
       state.board.bottomCoord = { x: targetCoord.x, y: targetCoord.y + 1 };
     }
 
@@ -415,7 +456,10 @@ export class DominoEngine implements GameEngine<
     return { ok: true, state };
   }
 
-  private handleDrawAction(state: DominoState, playerId: PlayerId): ActionResult<DominoState> {
+  private handleDrawAction(
+    state: DominoState,
+    playerId: PlayerId,
+  ): ActionResult<DominoState> {
     if (playerCanMove(state, playerId)) {
       return { ok: false, reason: 'Cannot draw when you have a valid move' };
     }
@@ -430,20 +474,26 @@ export class DominoEngine implements GameEngine<
     return { ok: true, state };
   }
 
-  private handlePassAction(state: DominoState, playerId: PlayerId): ActionResult<DominoState> {
+  private handlePassAction(
+    state: DominoState,
+    playerId: PlayerId,
+  ): ActionResult<DominoState> {
     if (playerCanMove(state, playerId)) {
       return { ok: false, reason: 'Cannot pass when you have a valid move' };
     }
 
     if (state.boneyard.length > 0) {
-      return { ok: false, reason: 'Must draw from boneyard instead of passing' };
+      return {
+        ok: false,
+        reason: 'Must draw from boneyard instead of passing',
+      };
     }
 
     state.consecutivePasses++;
 
     const isRoundEnd =
       state.consecutivePasses >= state.players.length ||
-      !state.players.some(p => playerCanMove(state, p));
+      !state.players.some((p) => playerCanMove(state, p));
 
     if (isRoundEnd) {
       this.resolveRoundEnd(state);
@@ -455,10 +505,12 @@ export class DominoEngine implements GameEngine<
   }
 
   private checkEndAndAdvance(state: DominoState): void {
-    const someoneWonHand = state.players.some(p => state.hands[p]!.length === 0);
+    const someoneWonHand = state.players.some(
+      (p) => state.hands[p]!.length === 0,
+    );
     const lockedGame =
       state.boneyard.length === 0 &&
-      !state.players.some(p => playerCanMove(state, p));
+      !state.players.some((p) => playerCanMove(state, p));
 
     if (someoneWonHand || lockedGame) {
       this.resolveRoundEnd(state);
@@ -485,7 +537,9 @@ export class DominoEngine implements GameEngine<
       }
     }
 
-    const bestPlayers = state.players.filter(p => playerPoints[p] === minPoints);
+    const bestPlayers = state.players.filter(
+      (p) => playerPoints[p] === minPoints,
+    );
 
     // Jeśli jeden zwycięzca rundy, dodaj punkty
     if (bestPlayers.length === 1) {
@@ -496,7 +550,8 @@ export class DominoEngine implements GameEngine<
           gainedPoints += playerPoints[p]!;
         }
       }
-      state.scores[roundWinner] = (state.scores[roundWinner] || 0) + gainedPoints;
+      state.scores[roundWinner] =
+        (state.scores[roundWinner] || 0) + gainedPoints;
     }
 
     // Sprawdzamy wygraną całej gry
@@ -525,7 +580,8 @@ export class DominoEngine implements GameEngine<
     const nextState = cloneState(state);
     const currentIdx = nextState.players.indexOf(nextState.currentPlayer);
     // Timeout gracza powoduje przyznanie wygranej następnemu graczowi
-    const otherPlayer = nextState.players[(currentIdx + 1) % nextState.players.length]!;
+    const otherPlayer =
+      nextState.players[(currentIdx + 1) % nextState.players.length]!;
     nextState.status = 'gameOver';
     nextState.winner = otherPlayer;
     return nextState;
@@ -540,13 +596,15 @@ export class DominoEngine implements GameEngine<
     return {
       players: [...state.players],
       currentPlayer: state.currentPlayer,
-      myHand: state.hands[playerId] ? state.hands[playerId]!.map(p => [p[0], p[1]]) : [],
+      myHand: state.hands[playerId]
+        ? state.hands[playerId]!.map((p) => [p[0], p[1]])
+        : [],
       handCounts,
       scores: { ...state.scores },
       pointsToWin: state.pointsToWin,
       boneyardCount: state.boneyard.length,
       board: {
-        pieces: state.board.pieces.map(bp => ({
+        pieces: state.board.pieces.map((bp) => ({
           pips: [bp.pips[0], bp.pips[1]],
           x: bp.x,
           y: bp.y,

@@ -163,7 +163,14 @@ describe('Domino Domain Logic (Game, Board, Player)', () => {
       }
 
       const drawRes = game.drawFromBoneyard(current);
-      if (current.canMakeMove(game.getBoard().getLeftValue(), game.getBoard().getRightValue(), null, null)) {
+      if (
+        current.canMakeMove(
+          game.getBoard().getLeftValue(),
+          game.getBoard().getRightValue(),
+          null,
+          null,
+        )
+      ) {
         expect(drawRes.ok).toBe(false);
         expect(drawRes.reason).toContain('nie może dobierać');
       }
@@ -329,7 +336,7 @@ describe('DominoEngine (GameEngine Contract)', () => {
     // Jeśli start wymaga dubla, znajdź dubel
     let chosenPiece = piece;
     if (state.roundMustStartWithDouble) {
-      const double = state.hands[current]!.find(p => p[0] === p[1]);
+      const double = state.hands[current]!.find((p) => p[0] === p[1]);
       if (double) chosenPiece = double;
     }
 
