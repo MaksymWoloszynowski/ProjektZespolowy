@@ -47,6 +47,7 @@ export class AppGateway
       }
 
       socket.data.userId = session.user.id;
+      socket.data.name = session.user.name;
       socket.join(userRoom(session.user.id));
 
       next();
@@ -84,6 +85,7 @@ export class AppGateway
       client.data.userId,
       data?.gameId,
       data?.settings,
+      client.data.name,
     );
   }
 
@@ -92,7 +94,11 @@ export class AppGateway
     @ConnectedSocket() client: Socket,
     @MessageBody() data: { tableId: string },
   ): Ack {
-    return this.tablesService.join(client.data.userId, data?.tableId);
+    return this.tablesService.join(
+      client.data.userId,
+      data?.tableId,
+      client.data.name,
+    );
   }
 
   @SubscribeMessage('table:leave')

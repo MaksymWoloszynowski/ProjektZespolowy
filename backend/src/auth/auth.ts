@@ -3,6 +3,7 @@ import { betterAuth } from 'better-auth';
 import { anonymous } from 'better-auth/plugins';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { Database } from '../db/db.module.js';
+import { reassignMatches } from '../matches/matches.service.js';
 
 export const createAuth = (database: Database) =>
   betterAuth({
@@ -18,6 +19,8 @@ export const createAuth = (database: Database) =>
       anonymous({
         generateName: () => `Guest-${randomUUID().slice(0, 6)}`,
         disableDeleteAnonymousUser: true,
+        onLinkAccount: ({ anonymousUser, newUser }) =>
+          reassignMatches(database, anonymousUser.user.id, newUser.user.id),
       }),
     ],
   });

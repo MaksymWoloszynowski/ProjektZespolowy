@@ -62,10 +62,12 @@ const settings = { maxPlayers: 2, private: false, timeSeconds: 600 };
 describe('TablesService', () => {
   let tables: TablesService;
   const hub = { join: vi.fn(), leave: vi.fn(), emit: vi.fn() };
+  const matches = { record: vi.fn() };
 
   beforeEach(() => {
     vi.clearAllMocks();
-    tables = new TablesService();
+    matches.record.mockResolvedValue(undefined);
+    tables = new TablesService(matches as never);
     tables.hub = hub;
     tables.getEngine = (id) => ({ race: raceEngine, turns: turnEngine })[id];
   });
@@ -308,6 +310,115 @@ describe('TablesService', () => {
       for (let i = 0; i < 5; i++) tables.action('a', 'inc');
       expect(tables.chat('a', 'hi')).toEqual({ ok: false, reason: 'too fast' });
       expect(tables.chat('b', 'hi').ok).toBe(true);
+    });
+  });
+
+  describe('saving results', () => {
+    const startThree = () => {
+      tables.create('a', 'race', { ...settings, maxPlayers: 3 });
+      tables.join('b', tableId());
+      tables.join('c', tableId());
+      tables.start('a');
+    };
+
+    it('saves the result with the game and the start time when a game ends', () => {
+      tables.create('a', 'race', settings);
+      tables.join('b', tableId());
+      tables.start('a');
+      for (let i = 0; i < 3; i++) tables.action('a', 'inc');
+
+      expect(matches.record).toHaveBeenCalledTimes(1);
+      expect(matches.record).toHaveBeenCalledWith('race', expect.any(Date), {
+        a: 'win',
+        b: 'loss',
+      });
+    });
+
+    it('saves a forfeited duel as a loss for the one who left', () => {
+      tables.create('a', 'race', settings);
+      tables.join('b', tableId());
+      tables.start('a');
+      tables.leave('b');
+
+      expect(matches.record).toHaveBeenCalledWith('race', expect.any(Date), {
+        a: 'win',
+        b: 'loss',
+      });
+    });
+
+    it('saves only a loss for the leaver when a game of three is aborted', () => {
+      startThree();
+      tables.leave('c');
+
+      expect(matches.record).toHaveBeenCalledTimes(1);
+      expect(matches.record).toHaveBeenCalledWith('race', expect.any(Date), {
+        c: 'loss',
+      });
+    });
+
+    it('saves nothing for a game stopped by an engine error', () => {
+      vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+      startThree();
+      vi.spyOn(raceEngine, 'getPlayerView').mockImplementationOnce(() => {
+        throw new Error('engine bug');
+      });
+      tables.action('a', 'inc');
+      vi.restoreAllMocks();
+
+      expect(matches.record).not.toHaveBeenCalled();
+    });
+
+    it('saves nothing when a lobby is left or a table is empty', () => {
+      tables.create('a', 'race', settings);
+      tables.join('b', tableId());
+      tables.leave('b');
+      tables.leave('a');
+
+      expect(matches.record).not.toHaveBeenCalled();
+    });
+
+    it('keeps the game going and logs when the database is down', async () => {
+      const error = vi
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => {});
+      matches.record.mockRejectedValue(new Error('db down'));
+      tables.create('a', 'race', settings);
+      tables.join('b', tableId());
+      tables.start('a');
+      for (let i = 0; i < 3; i++) tables.action('a', 'inc');
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(hub.emit).toHaveBeenCalledWith(expect.any(String), 'game:over', {
+        result: { a: 'win', b: 'loss' },
+      });
+      expect(error).toHaveBeenCalled();
+      vi.restoreAllMocks();
+    });
+  });
+
+  describe('player names', () => {
+    it('puts the names of the seated players in the table state', () => {
+      tables.create('a', 'race', settings, 'Alice');
+      tables.join('b', tableId(), 'Bob');
+
+      expect(hub.emit).toHaveBeenLastCalledWith(
+        expect.any(String),
+        'chat:message',
+        { from: 'b', event: 'joined' },
+      );
+      const states = hub.emit.mock.calls.filter((c) => c[1] === 'table:state');
+      expect(states.at(-1)![2].names).toEqual({ a: 'Alice', b: 'Bob' });
+
+      tables.leave('b');
+      const after = hub.emit.mock.calls.filter((c) => c[1] === 'table:state');
+      expect(after.at(-1)![2].names).toEqual({ a: 'Alice' });
+    });
+
+    it('falls back to the user id when no name is given', () => {
+      tables.create('a', 'race', settings);
+      const state = hub.emit.mock.calls.find((c) => c[1] === 'table:state')![2];
+      expect(state.names).toEqual({ a: 'a' });
     });
   });
 

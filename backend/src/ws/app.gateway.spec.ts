@@ -10,7 +10,7 @@ const fakeAuth = {
   api: {
     getSession: async ({ headers }: { headers: Headers }) => {
       const id = headers.get('cookie');
-      return id ? { user: { id } } : null;
+      return id ? { user: { id, name: `name-${id}` } } : null;
     },
   },
 };
@@ -26,12 +26,17 @@ describe('AppGateway over real sockets', () => {
   async function startServer() {
     const http = createServer();
     io = new Server(http);
-    tables = new TablesService();
+    tables = new TablesService({ record: async () => {} } as never);
     const gateway = new AppGateway(fakeAuth as never, tables);
     gateway.server = io;
     gateway.afterInit(io);
     io.on('connection', (socket) => {
       gateway.handleConnection(socket);
+      // Nest wires the @SubscribeMessage handlers in the real app, here by hand
+      socket.on('table:create', (data, ack) =>
+        ack(gateway.create(socket, data)),
+      );
+      socket.on('table:join', (data, ack) => ack(gateway.join(socket, data)));
       socket.on('disconnect', () => void gateway.handleDisconnect(socket));
     });
     await new Promise<void>((resolve) => http.listen(0, resolve));
@@ -82,6 +87,28 @@ describe('AppGateway over real sockets', () => {
     await startServer();
     const anonymous = client();
     await expect(connected(anonymous)).rejects.toThrow('unauthorized');
+  });
+
+  it('seats players under their account names', async () => {
+    await startServer();
+    const a = client('a');
+    const b = client('b');
+    await connected(a);
+    await connected(b);
+
+    await a.socket.emitWithAck('table:create', {
+      gameId: 'checkers',
+      settings: { maxPlayers: 2, private: false, timeSeconds: 300 },
+    });
+    const { id } = await event(a.seen, 'table:state');
+    await b.socket.emitWithAck('table:join', { tableId: id });
+
+    const state = await event(
+      a.seen,
+      'table:state',
+      (t) => t.players.length === 2,
+    );
+    expect(state.names).toEqual({ a: 'name-a', b: 'name-b' });
   });
 
   it('gives a player who reconnects the table, the board and the table broadcasts', async () => {
