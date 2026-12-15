@@ -1,10 +1,13 @@
 import { useEffect, useState, useRef } from "react";
-import type { ChatMessage } from "../lobbies/types";
+import type { ChatMessage, PlayerId } from "../lobbies/types";
 import { socket } from "../socket";
 import "./gamePage.css"
 
+type chatboxProps = {
+    names: Record<PlayerId, string>
+}
 
-export default function Chatbox() {
+export default function Chatbox({names}: chatboxProps) {
 
     const [messages, setMessages] = useState<ChatMessage[]>([])
 
@@ -53,7 +56,7 @@ export default function Chatbox() {
         <div id="chatbox">
             <div id="messages" ref={chatRef}>
                 {messages.map((m: ChatMessage, id) => (
-                    <p key={`message${id}`}><b>{m.from}</b>{"text" in m ? `: ${m.text}` : ` ${m.event}`}</p>    
+                    <p key={`message${id}`}><b>{names[m.from]}</b>{"text" in m ? `: ${m.text}` : ` ${m.event}`}</p>    
                 ))}
             </div>
             <div>

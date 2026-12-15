@@ -9,6 +9,7 @@ export type TableSnapshot = {
   gameId: string;
   hostId: PlayerId;
   players: PlayerId[];
+  names: Record<PlayerId, string>;
   status: TableStatus;
   settings: TableSettings;
 };

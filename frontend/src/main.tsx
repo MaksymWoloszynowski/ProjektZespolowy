@@ -7,6 +7,8 @@ import CheckersSite from './games/checkers/CheckersSite.tsx'
 import { authClient } from './authClient.ts'
 import LobbiesSite from "./lobbies/LobbiesSite.tsx"
 import { socket } from './socket.ts'
+import Login from './accountPages/Login.tsx'
+import Register from './accountPages/Register.tsx'
 
 
 const session = await authClient.getSession({
@@ -27,6 +29,8 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <Routes>
         <Route path='/' element={<MainSite />} />
+        <Route path='/login' element={<Login />} />
+        <Route path='/register' element={<Register />} />
         <Route path='/lobbies/:gameId' element={<LobbiesSite />} />
         <Route path='/checkers/:id' element={<CheckersSite />} />
 

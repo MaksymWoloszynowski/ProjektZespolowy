@@ -1,0 +1,36 @@
+#loginForm {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    justify-content: space-evenly;
+    align-items: center;
+    justify-self: center;
+    align-self: center;
+
+    background-color: rgb(255, 246, 234);
+    border: 2px solid rgb(139, 131, 121);
+    border-radius: 10px;
+    padding: 5px;
+}
+
+#loginForm input {
+    
+    height: 30px;
+    border-radius: 10px;
+}
+
+#loginForm button {
+    width: 80px;
+    height: 30px;
+    border-radius: 10px;
+}
+
+.errorMessage {
+    color: red;
+}
+
+#loginForm a {
+    font-size: smaller;
+    cursor: pointer;
+    color: rgb(126, 126, 255)
+}

@@ -137,7 +137,7 @@ export default function CheckersSite() {
                         </>
                     )
                 }
-                <Chatbox />
+                {snapshot && <Chatbox names={snapshot.names} />}
             </div>
         </>
         
