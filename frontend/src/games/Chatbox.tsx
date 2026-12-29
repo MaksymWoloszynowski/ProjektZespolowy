@@ -52,6 +52,7 @@ export default function Chatbox({names}: chatboxProps) {
     }
 
 
+
     return (
         <div id="chatbox">
             <div id="messages" ref={chatRef}>
