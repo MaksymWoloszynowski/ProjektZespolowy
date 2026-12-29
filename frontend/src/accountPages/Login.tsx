@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type SubmitEvent } from "react"
 import { authClient } from "../authClient"
 import { useNavigate } from "react-router"
 import "./loginPage.css"
@@ -15,9 +15,9 @@ export default function Login() {
 
     const nav = useNavigate()
 
-    async function handleSubmit(e: any) {
+    async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault()
-        const {data, error} = await authClient.signIn.email({email, password})
+        const {error} = await authClient.signIn.email({email, password})
 
         if (error) {
             setErrorMessage(error.message ?? "")
