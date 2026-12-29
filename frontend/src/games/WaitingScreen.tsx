@@ -26,7 +26,7 @@ export default function WaitingScreen({snapshot, gameInfo}: Props) {
         <div id="waitingScreen">
             <div>
                 <h1>Players</h1>
-                {snapshot.players.map((p, id) => (<p key={`player${id}`}>{p}</p>))}
+                {Object.values(snapshot.names).map((p, id) => (<p key={`player${id}`}>{p}</p>))}
             
             </div>
             <button disabled={!isHost || !canStart} onClick={handleStart}>Start</button>
