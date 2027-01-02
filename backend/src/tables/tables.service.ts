@@ -302,7 +302,7 @@ export class TablesService {
     if (!table.startedAt) return;
 
     this.matches
-      .record(table.gameId, table.startedAt, result)
+      .record(table.gameId, table.startedAt, result, !table.settings.private)
       .catch((err) =>
         this.logger.error(`could not save match at table ${table.id}`, err),
       );
