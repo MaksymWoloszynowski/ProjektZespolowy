@@ -328,10 +328,15 @@ describe('TablesService', () => {
       for (let i = 0; i < 3; i++) tables.action('a', 'inc');
 
       expect(matches.record).toHaveBeenCalledTimes(1);
-      expect(matches.record).toHaveBeenCalledWith('race', expect.any(Date), {
-        a: 'win',
-        b: 'loss',
-      });
+      expect(matches.record).toHaveBeenCalledWith(
+        'race',
+        expect.any(Date),
+        {
+          a: 'win',
+          b: 'loss',
+        },
+        true,
+      );
     });
 
     it('saves a forfeited duel as a loss for the one who left', () => {
@@ -340,10 +345,29 @@ describe('TablesService', () => {
       tables.start('a');
       tables.leave('b');
 
-      expect(matches.record).toHaveBeenCalledWith('race', expect.any(Date), {
-        a: 'win',
-        b: 'loss',
-      });
+      expect(matches.record).toHaveBeenCalledWith(
+        'race',
+        expect.any(Date),
+        {
+          a: 'win',
+          b: 'loss',
+        },
+        true,
+      );
+    });
+
+    it('marks a match at a private table as not for ranking', () => {
+      tables.create('a', 'race', { ...settings, private: true });
+      tables.join('b', tableId());
+      tables.start('a');
+      tables.leave('b');
+
+      expect(matches.record).toHaveBeenCalledWith(
+        'race',
+        expect.any(Date),
+        { a: 'win', b: 'loss' },
+        false,
+      );
     });
 
     it('saves only a loss for the leaver when a game of three is aborted', () => {
@@ -351,9 +375,14 @@ describe('TablesService', () => {
       tables.leave('c');
 
       expect(matches.record).toHaveBeenCalledTimes(1);
-      expect(matches.record).toHaveBeenCalledWith('race', expect.any(Date), {
-        c: 'loss',
-      });
+      expect(matches.record).toHaveBeenCalledWith(
+        'race',
+        expect.any(Date),
+        {
+          c: 'loss',
+        },
+        true,
+      );
     });
 
     it('saves nothing for a game stopped by an engine error', () => {
