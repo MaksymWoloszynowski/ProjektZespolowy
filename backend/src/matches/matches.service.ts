@@ -120,7 +120,20 @@ export class MatchesService {
   }
 
   userStats(userId: string) {
-    return this.db.select().from(gameUser).where(eq(gameUser.userId, userId));
+    return this.db
+      .select({
+        gameId: gameUser.gameId,
+        userId: gameUser.userId,
+        name: user.name,
+        elo: gameUser.elo,
+        wins: gameUser.wins,
+        draws: gameUser.draws,
+        losses: gameUser.losses,
+        played: sql<number>`${gameUser.wins} + ${gameUser.draws} + ${gameUser.losses}`,
+      })
+      .from(gameUser)
+      .innerJoin(user, eq(user.id, gameUser.userId))
+      .where(eq(gameUser.userId, userId));
   }
 
   userMatches(userId: string, gameId?: string, limit?: string) {
