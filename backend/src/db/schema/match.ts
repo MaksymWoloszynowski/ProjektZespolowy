@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   pgTable,
   primaryKey,
@@ -16,6 +17,7 @@ export const match = pgTable('match', {
     .references(() => game.id),
   startedAt: timestamp('started_at').notNull(),
   endedAt: timestamp('ended_at').defaultNow().notNull(),
+  ranked: boolean('ranked').default(false).notNull(),
 });
 
 export const matchPlayer = pgTable(
